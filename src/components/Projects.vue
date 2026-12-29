@@ -9,7 +9,7 @@ const projects = [
       'An Arabic-first (RTL) storefront: a promo hero carousel, a product grid with prices and categories, and a cart in the header. Everything is built from reusable Vue components.',
     stack: ['Vue 3', 'Pinia', 'Element Plus', 'Tailwind'],
     image: 'gemstore.png',
-    live: 'https://e-commerce-754.netlify.app/',
+    live: 'https://e-commerce-three-murex-33.vercel.app/',
     code: 'https://github.com/MostafaFathy367/e-commerce',
   },
   {

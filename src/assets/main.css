@@ -1,64 +1,149 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300..800;1,300..800&display=swap');
+
+:root {
+  --bg: #0a0a0d;
+  --panel: #13131a;
+  --panel-2: #191922;
+  --text: #f4f4f6;
+  --muted: #a3a3ad;
+  --accent: #a476ff;
+  --accent-soft: #cbb6ff;
+  --border: rgba(255, 255, 255, 0.09);
+  --max: 1080px;
+}
 
 * {
-  font-family:
-    montserrat,
-    -apple-system,
-    system-ui,
-    sans-serif;
-  margin: 0;
-  padding: 0;
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background-color: #101010;
-  color: #fff;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Montserrat', -apple-system, system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
 }
 
 a {
+  color: inherit;
   text-decoration: none;
 }
 
-.el-container {
-  flex-direction: column;
+img {
+  display: block;
+  max-width: 100%;
 }
 
-a.button {
-  border: 1px solid #ccc;
-  color: #ccc;
-  padding: 8px;
-  display: inline-block;
-  border-radius: 4px;
+button {
+  font: inherit;
+  cursor: pointer;
 }
 
-a.button ~ a.button {
-  margin-left: 8px;
+/* the sticky nav is ~70px tall, so anchored sections stop below it */
+section[id] {
+  scroll-margin-top: 96px;
+}
+
+.section {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+  font-weight: 600;
+}
+
+.section-head {
+  margin-bottom: 2.5rem;
 }
 
 .section-title {
-  background: linear-gradient(135deg, #a476ff 25%, #eee5ff, #a476ff 75%);
-  background-size: 400% 100%;
-  background-clip: text;
-  color: transparent;
-  font-size: 1.125rem;
-  font-weight: 500;
-  margin-bottom: 1rem;
-  animation: shine 3s linear infinite;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
-.secund-title {
-  font-size: 3rem;
-  font-weight: 500;
-  margin-bottom: 3rem;
+.section-sub {
+  color: var(--muted);
+  margin-top: 0.65rem;
+  max-width: 56ch;
 }
 
-@keyframes shine {
-  0% {
-    background-position: 100% 50%;
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #150a26;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-soft);
+}
+
+.btn-ghost:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  30%,
-  70% {
-    background-position: 0% 50%;
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }

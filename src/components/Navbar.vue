@@ -1,88 +1,119 @@
-<template>
-  <header class="navbar">
-    <el-menu :ellipsis="false" mode="horizontal" default-active="home" class="nav-container">
-      <el-menu-item index="home" @click="scrollToSection('home')">Home </el-menu-item>
-      <el-menu-item index="projects" @click="scrollToSection('projects')">Projects </el-menu-item>
-      <el-menu-item index="contact" @click="scrollToSection('contact')">Contact</el-menu-item>
-    </el-menu>
-  </header>
-</template>
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-<script setup>
-import { onMounted } from 'vue'
-import { useNavbarStore } from '@/stores/navbar'
+const links = [
+  { id: 'home', label: 'Home' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'contact', label: 'Contact' },
+]
 
-const { sectionRefs } = useNavbarStore()
+const active = ref('home')
+const scrolled = ref(false)
+let observer: IntersectionObserver | undefined
 
-const scrollToSection = (id) => {
-  const el = document.getElementById(id)
-  if (el) {
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+const onScroll = () => {
+  scrolled.value = window.scrollY > 8
 }
+
 onMounted(() => {
-  document.addEventListener('scroll', () => {
-    const navbar = document.querySelector('.nav-container')
-    if (window.scrollY > 10) {
-      navbar.classList.add('scroll')
-    } else {
-      navbar.classList.remove('scroll')
-    }
-  })
-  const observer = new IntersectionObserver(
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+
+  // Sections are looked up by id, so a section that fails to mount can never
+  // hand an undefined node to the observer.
+  observer = new IntersectionObserver(
     (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          activeSection.value = entry.target.id
-        }
-      })
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+      if (visible) active.value = visible.target.id
     },
-    {
-      threshold: 0.6,
-    },
+    { rootMargin: '-45% 0px -45% 0px', threshold: 0 },
   )
 
-  Object.values(sectionRefs).forEach((section) => {
-    observer.observe(section)
+  links.forEach(({ id }) => {
+    const el = document.getElementById(id)
+    if (el) observer?.observe(el)
   })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  observer?.disconnect()
 })
 </script>
 
-<style>
-.navbar {
-  display: flex;
-  justify-content: center;
-  padding: 20px;
+<template>
+  <header class="nav-wrap" :class="{ scrolled }">
+    <nav class="nav" aria-label="Main">
+      <a
+        v-for="link in links"
+        :key="link.id"
+        class="nav-link"
+        :class="{ active: active === link.id }"
+        :href="`#${link.id}`"
+        :aria-current="active === link.id ? 'true' : undefined"
+      >
+        {{ link.label }}
+      </a>
+    </nav>
+  </header>
+</template>
+
+<style scoped>
+.nav-wrap {
   position: sticky;
-  top: 10px;
-  z-index: 1000;
+  top: 0;
+  z-index: 50;
+  padding: 14px 24px;
+  border-bottom: 1px solid transparent;
+  transition: background 0.2s ease, border-color 0.2s ease, backdrop-filter 0.2s ease;
 }
-.nav-container {
-  width: 80%;
+
+.nav-wrap.scrolled {
+  background: rgba(10, 10, 13, 0.75);
+  backdrop-filter: blur(14px);
+  border-bottom-color: var(--border);
+}
+
+.nav {
   display: flex;
   justify-content: center;
-  background-color: transparent !important;
-  padding: 5px;
+  gap: 6px;
+  max-width: var(--max);
+  margin: 0 auto;
 }
-.nav-container.el-menu--horizontal.el-menu:not(.nav-container.scroll) {
-  border-bottom: none;
+
+.nav-link {
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: color 0.15s ease, background 0.15s ease;
 }
-.nav-container.scroll {
-  backdrop-filter: blur(60px);
-  border-radius: 100px;
-  border: 2px solid #c4c4c4;
+
+@media (hover: hover) {
+  .nav-link:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.06);
+  }
 }
-.el-menu-item {
-  color: #fff !important;
+
+.nav-link.active {
+  color: var(--text);
+  background: rgba(164, 118, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(164, 118, 255, 0.35);
 }
-.el-menu-item:hover,
-.el-menu-item:focus {
-  background-color: #333 !important;
-  color: #fff !important;
-}
-@media (max-width: 500px) {
-  .nav-container {
-    width: 100%;
+
+@media (max-width: 480px) {
+  .nav-wrap {
+    padding: 10px 12px;
+  }
+
+  .nav-link {
+    padding: 8px 14px;
+    font-size: 0.9rem;
   }
 }
 </style>

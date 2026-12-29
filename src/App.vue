@@ -1,34 +1,41 @@
 <script setup lang="ts">
-import Contact from './components/Contact.vue'
-import Home from './components/Home.vue'
+import { onMounted } from 'vue'
 import Navbar from './components/Navbar.vue'
+import Home from './components/Home.vue'
 import Projects from './components/Projects.vue'
-import { useNavbarStore } from '@/stores/navbar'
+import Contact from './components/Contact.vue'
+import SiteFooter from './components/SiteFooter.vue'
 
-const { sectionRefs } = useNavbarStore()
-console.log('🚀 ~ sectionRefs:', sectionRefs)
+// Deep links such as /#projects arrive before the sections are mounted, so the
+// browser's own jump finds nothing. Repeat it once the page exists.
+onMounted(() => {
+  const { hash } = window.location
+  if (!hash || hash.length < 2) return
+  const target = document.querySelector(hash)
+  if (target) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }))
+})
 </script>
 
 <template>
-  <el-container class="app-container">
+  <div class="page">
     <Navbar />
-    <Home :ref="(el) => (sectionRefs['home'] = el)" />
-    <Projects :ref="(el: Element) => (sectionRefs['project'] = el)" />
-    <Contact :ref="(el) => (sectionRefs['contact'] = el)" />
-  </el-container>
+    <main>
+      <Home />
+      <Projects />
+      <Contact />
+    </main>
+    <SiteFooter />
+  </div>
 </template>
 
-<style>
-.app-container {
-  display: block !important;
+<style scoped>
+.page {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
-  max-width: 64rem;
-  margin: 0 auto;
-  color: white;
 }
-@media (max-width: 1050px) {
-  .app-container {
-    padding: 0 2rem;
-  }
+
+main {
+  flex: 1;
 }
 </style>

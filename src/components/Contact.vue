@@ -1,73 +1,171 @@
-<template>
-  <el-container id="contact" class="contact-container">
-    <h2 class="section-title">Let's talk</h2>
-    <h3 class="secund-title">Contact</h3>
-    <el-row>
-      <el-col :lg="12" :md="24" :sm="24">
-        <p class="contact-description">
-          Have a question or a project in mind? Feel free to reach out.
-        </p>
-      </el-col>
-      <el-col :lg="12" :md="24" :sm="24">
-        <el-form :model="formData" label-position="top" class="contact-form">
-          <el-form-item>
-            <el-input placeholder="Type Your Name" v-model="formData.name" />
-          </el-form-item>
-          <el-form-item>
-            <el-input type="email" v-model="formData.email" placeholder="Type Your Email" />
-          </el-form-item>
-          <el-form-item>
-            <el-input type="textarea" v-model="formData.message" placeholder="Type Your Message" />
-          </el-form-item>
-          <el-button plain htmlType="submit" size="large" @click="handleSubmit">Submit</el-button>
-        </el-form>
-      </el-col>
-    </el-row>
-  </el-container>
-</template>
+<script setup lang="ts">
+import { computed, reactive } from 'vue'
 
-<script lang="ts" setup>
-import emailjs from '@emailjs/browser'
-import { reactive } from 'vue'
+const email = 'mostafa.fathy367@gmail.com'
 
-const formData = reactive({
+const form = reactive({
   name: '',
   email: '',
   message: '',
 })
 
-const handleSubmit = () => {
-  console.log('🚀 ~ handleSubmit ~ formEl:', formData)
-  emailjs.sendForm('service_2ftcsmj', '__ejs-test-mail-service__', JSON.stringify(formData))
+// A plain mailto: no service, no keys, nothing that can fail silently. The
+// visitor's own mail app opens with the message already written.
+const mailtoHref = computed(() => {
+  const subject = form.name ? `Portfolio message from ${form.name}` : 'Portfolio message'
+  const body = [form.message, '', form.name, form.email].filter(Boolean).join('\n')
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+})
+
+const submit = () => {
+  window.location.href = mailtoHref.value
 }
 </script>
 
-<style>
-.contact-container {
-  padding: 50px;
+<template>
+  <section id="contact" class="contact">
+    <div class="section">
+      <div class="section-head">
+        <h2 class="section-title">Let's talk</h2>
+        <p class="section-sub">
+          Open to frontend roles and freelance work. Send a message, or write to
+          <a class="inline-link" :href="`mailto:${email}`">{{ email }}</a> directly.
+        </p>
+      </div>
+
+      <div class="contact-grid">
+        <form class="form" @submit.prevent="submit">
+          <label class="field">
+            <span>Name</span>
+            <input v-model="form.name" type="text" name="name" autocomplete="name" required />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input v-model="form.email" type="email" name="email" autocomplete="email" required />
+          </label>
+          <label class="field">
+            <span>Message</span>
+            <textarea v-model="form.message" name="message" rows="5" required></textarea>
+          </label>
+          <button class="btn btn-primary" type="submit">Send message</button>
+          <p class="form-hint">This opens your email app with the message ready to send.</p>
+        </form>
+
+        <aside class="card">
+          <h3 class="card-title">Elsewhere</h3>
+          <ul class="links">
+            <li>
+              <a href="https://github.com/MostafaFathy367" target="_blank" rel="noopener">
+                github.com/MostafaFathy367
+              </a>
+            </li>
+            <li>
+              <a href="https://www.linkedin.com/in/mostafaafathy" target="_blank" rel="noopener">
+                linkedin.com/in/mostafaafathy
+              </a>
+            </li>
+            <li>
+              <a :href="`mailto:${email}`">{{ email }}</a>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.contact {
+  padding: 4.5rem 0 5rem;
 }
 
-.contact-description {
-  color: rgba(255, 255, 255, 0.8);
-  margin-bottom: 20px;
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
 }
 
-.contact-form input {
-  background-color: transparent;
-  color: rgba(255, 255, 255, 0.8);
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.contact-form .el-input__wrapper,
-.contact-form .el-textarea__inner {
-  background-color: transparent;
-  border-radius: 4px;
-  color: rgba(255, 255, 255, 0.8);
-  border: none;
-  box-shadow: none;
-  box-shadow: 0 0 0 1px #838383 inset;
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 
-.el-textarea__inner:focus {
-  box-shadow: 0 0 0 1px #838383 inset;
+.field input,
+.field textarea {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  resize: vertical;
+  transition: border-color 0.15s ease;
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: rgba(164, 118, 255, 0.6);
+}
+
+.form .btn {
+  align-self: flex-start;
+}
+
+.form-hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.35rem;
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.9rem;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.links a:hover,
+.inline-link:hover {
+  color: var(--accent-soft);
+}
+
+.inline-link {
+  color: var(--text);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+@media (max-width: 820px) {
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact {
+    padding: 3rem 0 3.5rem;
+  }
 }
 </style>

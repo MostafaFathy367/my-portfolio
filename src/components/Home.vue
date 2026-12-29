@@ -1,53 +1,4 @@
-<template>
-  <el-container class="home-container animate-fade-in" id="home">
-    <p class="home-text">Hi, I'm Mostafa Fathy</p>
-    <el-row align="middle" class="job">
-      <h1 class="home-heading">Frontend Developer</h1>
-      <p class="home-text description">
-        Transforming ideas into interactive and seamless digital experiences with cutting-edge
-        <span>frontend</span> development.
-      </p>
-    </el-row>
-    <el-row class="social-links">
-      <div v-for="link in socialLinks" class="social-link" :key="link.id">
-        <a class="button" :href="link.link" target="_blank">
-          <component :is="link.icon" />
-        </a>
-      </div>
-    </el-row>
-    <div class="skills-section">
-      <div
-        class="skills-container"
-        @mouseenter="
-          (e) => {
-            const target = e.target as HTMLElement
-            target.style.animationPlayState = 'paused'
-          }
-        "
-        @mouseleave="
-          (e) => {
-            const target = e.target as HTMLElement
-            target.style.animationPlayState = 'running'
-          }
-        "
-      >
-        <div v-for="skill in skills" :key="skill.id" class="skills-card">
-          <component :is="skill.icon" />
-          <p>{{ skill.name }}</p>
-        </div>
-      </div>
-    </div>
-    <div class="resume-section">
-      <el-link
-        href="https://drive.usercontent.google.com/uc?id=1008XXzh4SpdSzfRhTLDm5YqtxORLFfMI&authuser=0&export=download"
-        >Download Resume</el-link
-      >
-    </div>
-  </el-container>
-</template>
-
-<script lang="ts" setup>
-import { ref } from 'vue'
+<script setup lang="ts">
 import IconGithub from './icons/IconGithub.vue'
 import IconLinkedin from './icons/IconLinkedin.vue'
 import IconGmail from './icons/IconGmail.vue'
@@ -64,165 +15,201 @@ import IconElement from './icons/IconElement.vue'
 import IconVite from './icons/IconVite.vue'
 import IconNode from './icons/IconNode.vue'
 
-const socialLinks = ref([
-  { id: 1, name: 'github', icon: IconGithub, link: 'https://github.com/MostafaFathy367' },
+// Served from public/resume.pdf; BASE_URL keeps the path correct under /my-portfolio/.
+const resumeUrl = `${import.meta.env.BASE_URL}resume.pdf`
+
+const socials = [
+  { label: 'GitHub', href: 'https://github.com/MostafaFathy367', icon: IconGithub, external: true },
   {
-    id: 2,
-    name: 'linkedin',
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/mostafaafathy',
     icon: IconLinkedin,
-    link: 'www.linkedin.com/in/mostafa-fathy-4375061b3',
+    external: true,
   },
-  { id: 2, name: 'Gmail', icon: IconGmail, link: 'mailto:mostafa.fathy367@gmail.com' },
-])
-const skills = ref([
-  { id: 1, name: 'Vue', icon: IconVue },
-  { id: 2, name: 'React', icon: IconReact },
-  { id: 3, name: 'Typescript', icon: IconTypescript },
-  { id: 4, name: 'HTML', icon: IconHtml },
-  { id: 5, name: 'CSS', icon: IconCss },
-  { id: 6, name: 'JavaScript', icon: IconJavascript },
-  { id: 7, name: 'TailwindCSS', icon: IconTailwind },
-  { id: 8, name: 'Bootstrap', icon: IconBootstrap },
-  { id: 9, name: 'ElementPlus', icon: IconElement },
-  { id: 10, name: 'Git', icon: IconGit },
-  { id: 11, name: 'Vite.js', icon: IconVite },
-  { id: 12, name: 'Node.js', icon: IconNode },
-])
+  { label: 'Email', href: 'mailto:mostafa.fathy367@gmail.com', icon: IconGmail, external: false },
+]
+
+const skills = [
+  { name: 'Vue', icon: IconVue },
+  { name: 'React', icon: IconReact },
+  { name: 'TypeScript', icon: IconTypescript },
+  { name: 'JavaScript', icon: IconJavascript },
+  { name: 'HTML', icon: IconHtml },
+  { name: 'CSS', icon: IconCss },
+  { name: 'Tailwind CSS', icon: IconTailwind },
+  { name: 'Element Plus', icon: IconElement },
+  { name: 'Bootstrap', icon: IconBootstrap },
+  { name: 'Vite', icon: IconVite },
+  { name: 'Node.js', icon: IconNode },
+  { name: 'Git', icon: IconGit },
+]
 </script>
 
-<style>
-.home-container {
-  min-height: 100vh;
-  color: white;
-  gap: 10px;
-  padding: 3rem 0;
+<template>
+  <section id="home" class="hero">
+    <div class="section hero-inner">
+      <p class="eyebrow">Frontend Developer</p>
+      <h1 class="hero-title">Mostafa Fathy</h1>
+      <p class="hero-lead">
+        I build web interfaces with Vue, React and TypeScript. Four years of production work:
+        dashboards, storefronts and editor tooling, plus the small details that make a UI feel
+        finished.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" :href="resumeUrl" target="_blank" rel="noopener">
+          Download resume
+        </a>
+        <div class="socials">
+          <a
+            v-for="social in socials"
+            :key="social.label"
+            class="icon-btn"
+            :href="social.href"
+            :target="social.external ? '_blank' : undefined"
+            :rel="social.external ? 'noopener' : undefined"
+            :aria-label="social.label"
+          >
+            <component :is="social.icon" />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="marquee" aria-label="Tools and technologies">
+      <div class="marquee-track">
+        <div v-for="copy in 2" :key="copy" class="marquee-group" :aria-hidden="copy === 2">
+          <span v-for="skill in skills" :key="skill.name" class="skill">
+            <component :is="skill.icon" />
+            <span>{{ skill.name }}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.hero {
+  padding: 4.5rem 0 3rem;
 }
 
-.job {
-  gap: 20px;
+.hero-inner {
+  max-width: var(--max);
 }
 
-.home-text {
-  font-size: 1.125rem;
-  color: #f3f3f398;
+.hero-title {
+  margin-top: 0.75rem;
+  font-size: clamp(2.8rem, 8vw, 4.6rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
 }
 
-.home-text.description {
-  font-weight: 400;
-  font-size: 1.5rem;
-  line-height: 2rem;
-  width: 64%;
+.hero-lead {
+  margin-top: 1.35rem;
+  max-width: 60ch;
+  font-size: clamp(1.02rem, 2vw, 1.2rem);
+  color: var(--muted);
 }
 
-.home-text.description span {
-  background: linear-gradient(135deg, #a476ff 25%, #eee5ff, #a476ff 75%);
-  background-size: 400% 100%;
-  background-clip: text;
-  color: transparent;
-  animation: shine 3s linear infinite;
-}
-
-.home-heading {
-  font-size: 3.75rem;
-  font-weight: 500;
-  width: 34%;
-}
-
-.social-links {
-  padding: 3rem 0;
-  gap: 10px;
-}
-
-.social-link a svg {
-  fill: #ccc;
-}
-
-.skills-section {
-  position: relative;
-  overflow-x: hidden;
-}
-
-.skills-container {
+.hero-actions {
   display: flex;
-  gap: 5rem;
-  animation: scroll 50s linear 0s infinite forwards;
-  width: max-content;
-}
-
-.skills-card {
-  display: flex;
-  gap: 10px;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2.25rem;
 }
 
-.skills-card svg {
-  width: 50px;
-  height: 50px;
+.socials {
+  display: flex;
+  gap: 0.6rem;
 }
 
-.resume-section {
-  padding: 5rem 0;
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  transition: color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
-.resume-section a {
-  padding: 20px;
-  border: 1px solid;
-  background-color: #fff;
-  border-radius: 8px;
+.icon-btn:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
 }
 
-.el-link.is-underline:hover:after {
-  border-bottom: none !important;
+.icon-btn :deep(svg) {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
 }
 
-@keyframes scroll {
-  0% {
-    transform: translate(0);
-  }
-  100% {
-    transform: translate(-60%);
-  }
+.marquee {
+  margin-top: 4rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 
-@keyframes fadeIn {
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-group {
+  display: flex;
+  gap: 2.75rem;
+  padding-right: 2.75rem;
+}
+
+.skill {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+.skill :deep(svg) {
+  width: 26px;
+  height: 26px;
+}
+
+@keyframes marquee {
   from {
-    opacity: 0;
+    transform: translateX(0);
   }
+
   to {
-    opacity: 1;
+    transform: translateX(-50%);
   }
 }
 
-@keyframes slideIn {
-  from {
-    transform: translateY(-20px);
-    opacity: 0;
+@media (max-width: 640px) {
+  .hero {
+    padding: 2.75rem 0 2rem;
   }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
 
-.animate-fade-in {
-  animation: fadeIn 1s ease-in-out;
-}
+  .marquee {
+    margin-top: 2.75rem;
+  }
 
-.animate-slide-in {
-  animation: slideIn 1s ease-in-out;
-}
-@media (max-width: 767px) {
-  .home-heading {
-    font-size: 3em;
-    width: 100%;
-  }
-  .home-text.description {
-    width: 100%;
+  .marquee-group {
+    gap: 1.9rem;
+    padding-right: 1.9rem;
   }
 }
-/* @media (min-width: 768px) {
-  .home-heading {
-    font-size: 3.75rem;
-  }
-} */
 </style>
